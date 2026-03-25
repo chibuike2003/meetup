@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Meetup</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --primary-color: #4f46e5; --primary-hover: #4338ca; --bg-color: #f8fafc; --text-main: #1e293b; --border-color: #e2e8f0; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--bg-color); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); width: 100%; max-width: 400px; }
+        h2 { color: var(--text-main); margin-bottom: 0.5rem; text-align: center; }
+        p.subtitle { text-align: center; color: #64748b; font-size: 0.9rem; margin-bottom: 2rem; }
+        
+        /* Alert styling for login errors */
+        .alert {
+            padding: 0.75rem;
+            background-color: #fee2e2;
+            color: #b91c1c;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .form-group { margin-bottom: 1.2rem; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.85rem; color: #475569; }
+        input { width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: 8px; box-sizing: border-box; font-size: 1rem; transition: 0.3s; }
+        input:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+        .password-wrapper { position: relative; }
+        .toggle-password { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); cursor: pointer; color: #94a3b8; }
+        .remember-me { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: #64748b; margin-top: 1rem; }
+        .remember-me input { width: auto; cursor: pointer; }
+        .btn { width: 100%; padding: 0.8rem; background-color: var(--primary-color); color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 1.5rem; transition: 0.3s; }
+        .btn:hover { background-color: var(--primary-hover); }
+        .footer-link { text-align: center; margin-top: 1.5rem; font-size: 0.85rem; color: #64748b; }
+        .footer-link a { color: var(--primary-color); text-decoration: none; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Welcome Back</h2>
+    <p class="subtitle">Enter your details to access your meetings.</p>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    
+    <form action="/login" method="POST">
+        <div class="form-group">
+            <label>Email or Phone Number</label>
+            <input type="text" name="identifier" placeholder="e.g. name@mail.com or +123456" required>
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <div class="password-wrapper">
+                <input type="password" name="password" id="loginPass" placeholder="••••••••" required>
+                <i class="fa-regular fa-eye toggle-password" onclick="togglePass('loginPass', this)"></i>
+            </div>
+        </div>
+
+        <div class="remember-me">
+            <input type="checkbox" id="remember" name="remember">
+            <label for="remember" style="margin: 0; cursor: pointer;">Remember me</label>
+        </div>
+
+        <button type="submit" class="btn">Log In</button>
+    </form>
+
+    <div class="footer-link">
+ Don't have an account? <a href="/signup">Sign up</a>
+    </div>
+    <div style="text-align: right; margin-bottom: 1rem;">
+    <a href="{{ url_for('forgot_password') }}" style="font-size: 0.85rem; color: #4f46e5; text-decoration: none; font-weight: 500;">
+        Forgot password?
+    </a>
+</div>
+</div>
+
+<script>
+    function togglePass(id, icon) {
+        const input = document.getElementById(id);
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.replace("fa-eye", "fa-eye-slash");
+        } else {
+            input.type = "password";
+            icon.classList.replace("fa-eye-slash", "fa-eye");
+        }
+    }
+</script>
+
+</body>
+</html>

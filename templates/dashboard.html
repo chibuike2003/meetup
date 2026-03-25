@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Meetup</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --sidebar-bg: #1e293b;
+            --main-bg: #f1f5f9;
+            --text-dark: #334155;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background-color: var(--main-bg);
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+        }
+
+        .logo {
+            font-size: 1.5rem; font-weight: 700; margin-bottom: 2.5rem;
+            color: #fff; display: flex; align-items: center; gap: 10px;
+        }
+
+        .nav-links { list-style: none; flex-grow: 1; }
+        .nav-links li { margin-bottom: 0.5rem; }
+        .nav-links a {
+            text-decoration: none; color: #94a3b8; padding: 0.75rem 1rem;
+            border-radius: 8px; display: flex; align-items: center; gap: 12px; transition: 0.3s;
+        }
+
+        .nav-links a.active, .nav-links a:hover {
+            background-color: rgba(255,255,255,0.1); color: white;
+        }
+
+        .logout-link { color: #f87171 !important; margin-top: auto; }
+
+        /* Main Content Area */
+        .main-content { flex-grow: 1; overflow-y: auto; padding: 2rem; }
+
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+
+        .user-profile { display: flex; align-items: center; gap: 12px; font-weight: 500; color: var(--text-dark); }
+
+        .avatar {
+            width: 40px; height: 40px; background: var(--primary-color);
+            border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; color: white; text-transform: uppercase;
+        }
+
+        /* Flash Messages */
+        .alert {
+            padding: 1rem; background: #dcfce7; color: #166534;
+            border-radius: 8px; margin-bottom: 1.5rem; border: 1px solid #bbf7d0;
+        }
+
+        /* Form & Table Styling */
+        .card {
+            background: white; padding: 2rem; border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); max-width: 900px; margin-bottom: 2rem;
+        }
+
+        .card h2 { margin-bottom: 1.5rem; color: var(--text-dark); }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .form-group { margin-bottom: 1.25rem; }
+        .full-width { grid-column: span 2; }
+        label { display: block; margin-bottom: 0.5rem; font-size: 0.875rem; font-weight: 600; color: #475569; }
+
+        input, textarea {
+            width: 100%; padding: 0.75rem; border: 1px solid var(--border);
+            border-radius: 8px; font-size: 1rem; transition: 0.3s;
+        }
+
+        .submit-btn {
+            background-color: var(--primary-color); color: white; padding: 0.8rem 2rem;
+            border: none; border-radius: 8px; font-size: 1rem; font-weight: 600;
+            cursor: pointer; transition: 0.3s;
+        }
+
+        /* History Table */
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th { text-align: left; padding: 12px; border-bottom: 2px solid var(--border); color: #64748b; font-size: 0.85rem; }
+        td { padding: 12px; border-bottom: 1px solid var(--border); color: var(--text-dark); font-size: 0.9rem; }
+
+        @media (max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .full-width { grid-column: span 1; }
+            .sidebar { width: 80px; padding: 1rem; }
+            .logo span, .nav-links span { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fa-solid fa-calendar-check"></i>
+            <span>Meetup</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" class="active"><i class="fa-solid fa-house"></i> <span>Dashboard</span></a></li>
+            <li><a href="#"><i class="fa-solid fa-plus"></i> <span>Create Meeting</span></a></li>
+            <li><a href="#"><i class="fa-solid fa-clock-rotate-left"></i> <span>History</span></a></li>
+            <li><a href="#"><i class="fa-solid fa-gear"></i> <span>Settings</span></a></li>
+            <li><a href="{{ url_for('logout') }}" class="logout-link"><i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span></a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <header>
+            <h1>Dashboard</h1>
+            <div class="user-profile">
+                <div class="avatar">{{ admin_name[:2] if admin_name else 'AD' }}</div>
+                <span>{{ admin_name }}</span>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <div class="alert">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <section class="card">
+            <h2>New Meeting Details</h2>
+            <form action="/create_meeting" method="POST">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Full Name of Individual or office Held</label>
+                        <input type="text" name="client_name" placeholder="Enter name or office held" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Organization</label>
+                        <input type="text" name="organization" placeholder="Company name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Company Email</label>
+                        <input type="email" name="company_email" placeholder="corp@company.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Subject</label>
+                        <input type="text" name="subject" placeholder="Purpose of meeting" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Message / Description</label>
+                        <textarea name="message" placeholder="Briefly write your message..."></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn">Send & Log Message</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Meeting History</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Client</th>
+                        <th>Organization</th>
+                        <th>Subject</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for meeting in meetings %}
+                    <tr>
+                        <td>{{ meeting.date_created.strftime('%b %d, %H:%M') }}</td>
+                        <td>{{ meeting.client_name }}</td>
+                        <td>{{ meeting.organization }}</td>
+                        <td>{{ meeting.subject }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; color: #94a3b8;">No meetings logged yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+</body>
+</html>
